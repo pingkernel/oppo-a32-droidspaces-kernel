@@ -1,17 +1,49 @@
 # OPPO A32 (PDVM00) DroidSpaces 内核 — 4.19.152-perf+
 
-**GitHub 仓库：** <https://github.com/pingkernel/oppo-a32-droidspaces-kernel>
+**GitHub 仓库：** <https://github.com/pingkernel/oppo-a32-droidspaces-kernel> · **当前发布：** [v1.0.0](https://github.com/pingkernel/oppo-a32-droidspaces-kernel/releases/tag/v1.0.0)（内核构建 v5）
 
 面向 **OPPO A32 / PDVM00 / SM4250 (bengal)**、**ColorOS 11.1 C.29 vendor**、**LineageOS 18.1 (Android 11)** 的 Linux 4.19.152 内核补丁、配置和构建脚本。
 
-目标：保留 Magisk root 和原厂 30 个 vendor 模块（Wi‑Fi、音频等），同时补齐 DroidSpaces 需要的 PID/IPC namespace 等内核能力。
+目标：保留 Magisk root 和原厂 30 个 vendor 模块（Wi‑Fi、音频等）的 **ABI 兼容**（CRC/vermagic），同时补齐 DroidSpaces 需要的 PID/IPC namespace 等内核能力。
+
+## 这个仓库是什么
+
+这是一套面向 **SM4250 (bengal) 非 GKI 4.19 内核**的可复现改造方案：给 OPPO A32 加上 DroidSpaces 需要的 namespace/IPC 能力，同时让原厂 vendor 模块继续通过 kABI/CRC/vermagic 校验并加载。
+
+- 给 **OPPO A32 玩家**：已硬件验证的补丁、配置、构建/打包脚本和预编译 `Image.gz`；
+- 给 **Android 内核开发者**：一个“改内核但不破坏 vendor 模块”的完整案例——CRC、genksyms、vermagic、`MODULE_SIG_FORCE` 的踩坑过程，包含失败的源码树及其原因；
+- 给 **Linux 容器玩家**：在 Android 11 手机上跑 Alpine 的实测证据与步骤；
+- **不是**一键刷机包：不提供 boot.img，不自动刷机，需要自备原厂 boot 备份与构建环境。
+
+## 兼容性（先看这里）
+
+| 环境 | 状态 | 说明 |
+|---|---|---|
+| PDVM00 + LineageOS 18.1（Android 11）+ ColorOS 11.1 **C29** vendor + Magisk 30.6 | ✅ **已验证** | fastboot 临时验证 + 永久刷入并重启复验；下面的实测记录都来自该环境 |
+| PDVM00 + ColorOS 11.1 原生系统 | ❓ 未验证 | 内核与 vendor 相同，但没有实测记录 |
+| PDVM00 + 其他 vendor 版本（非 C29） | ❓ 未验证 | 模块 vermagic/CRC 可能不同；先跑 `check-vendor-crc.py` |
+| PDVM00 + 其他 Android 11 ROM | ❓ 未验证 | 非 GKI，依赖 C29 vendor；换 ROM 需重新验证 |
+| PDVM00 + Android 12+ ROM | ❌ 不建议 | 本方案基于 4.19 + C29 vendor，未做任何验证 |
+| 其他 OPPO 机型 / 其他 SoC | ❌ 不要使用 | boot 镜像与 dtb 机型专属，补丁/配置也不可直接套用 |
+| Magisk 版本 ≠ 30.6 | ❓ 未验证 | 内核不依赖 Magisk 版本；请用你自己的 Magisk boot 备份打包 |
+
+只有第一行是实测结果，其余是边界说明，不是兼容承诺。先自查：
+
+```bash
+adb shell getprop ro.build.display.id      # 期望 PDVM00_11_C.29（PDVM00 + C29）
+adb shell getprop ro.build.version.release # 期望 11
+adb shell getprop ro.lineage.display.version # 期望 18.1-...
+adb shell uname -r                          # 期望 4.19.152-perf+
+```
+
+（LineageOS 18.1 的 `ro.product.model` 可能显示 `Bengal for arm64`，不要用它判断具体机型；看 `ro.build.display.id`。）
 
 ## 实测状态
 
 先在一台 PDVM00（LineageOS 18.1，C29 vendor，Magisk 30.6）上用 `fastboot boot` 临时验证；随后已按使用者要求用候选 boot 镜像**永久刷入**，重启后再次验证通过（boot 分区哈希 = 候选镜像 `de3c1d…`，原厂备份 `b308…` 保留）：
 
 - 内核：`4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026`；
-- 30 个 C29 原厂 vendor 模块、1865 个导入符号，CRC **0 不匹配**；29 个模块全部加载（含 `wlan`、全部音频模块）；
+- 30 个 C29 原厂 vendor 模块、1865 个导入符号，CRC **0 不匹配**；`/proc/modules` 中 29 个（含 `wlan`；`wsa881x_analog` 未加载，该机型 dmesg 为 `Max WSA devices is 0 for this target`）；
 - Magisk root 正常；Wi‑Fi 连接并通过 `wlan0` 获得 IPv4；显示 720×1600 和触摸正常；SurfaceFlinger 运行；
 - DroidSpaces v7.6.0 `check`：**所有 MUST HAVE ✓**；RECOMMENDED 仅缺内核 4.19 本身没有的 New mount API 和 owner-mapped bind 两项；
 - Alpine Linux 3.25.1 容器（`alpine-test`）启动成功，PID/IPC 等 namespace 独立，容器内 `ping` 通网关；
@@ -22,6 +54,30 @@
 完整记录见 [VERIFICATION.md](VERIFICATION.md) 和 `verification/`。
 
 > 本仓库 **不提供 boot.img**。boot 镜像必须包含**你自己手机**的原厂 dtb 和 Magisk ramdisk；请按下面的打包步骤用你自己的 boot 备份生成。`prebuilt/` 里的 `Image.gz`（SHA256 `a27065b26793a8f0ec94dca65f9da895ccbf056a248b400d16ef32c73dc39a14`）就是硬件实测时使用的那个内核二进制。
+
+## 实测结果一览
+
+| 检查项 | 结果 | 证据 |
+|---|---|---|
+| Vendor 模块 ABI | **30** 个 `.ko`、1865 个导入符号，CRC **0 不匹配** | [crc-check.txt](verification/crc-check.txt) |
+| 模块加载 | **29 / 30** 出现在 `/proc/modules`；`wsa881x_analog` 未加载（该机型 dmesg：`Max WSA devices is 0 for this target`） | [modules-loaded.txt](verification/modules-loaded.txt) |
+| Magisk root | ✅ `uid=0(root) ... u:r:magisk:s0` | [permanent-flash.txt](verification/permanent-flash.txt) |
+| Wi‑Fi | ✅ `wlan0` UP 并获得 IPv4 | [wifi.txt](verification/wifi.txt) |
+| 显示 | ✅ 720×1600@60（`dsi_display_set_mode`） | [permanent-flash.txt](verification/permanent-flash.txt) |
+| 触摸 | ✅ 触摸驱动加载并完成固件更新（`touchpanel: fw update finished`） | [permanent-flash.txt](verification/permanent-flash.txt) |
+| DroidSpaces 检查 | ✅ **所有 MUST HAVE 通过**；RECOMMENDED 缺 2 项、OPTIONAL 缺 2 项 | [droidspaces-check.txt](verification/droidspaces-check.txt) |
+| Alpine 容器 | ✅ Alpine 3.25.1，独立 PID/IPC 等 namespace，ping 网关 0% 丢包 | [container-test.txt](verification/container-test.txt) |
+| 启动稳定性 | ✅ 0 Oops / panic / Internal error；2 条非致命 warning | [warnings.txt](verification/warnings.txt) |
+| 永久刷入 | ✅ 17:54 刷入，17:56 重启复验，boot 分区 = `de3c1d1485…` | [permanent-flash.txt](verification/permanent-flash.txt) |
+
+### 截图
+
+| 设备信息：内核 / ROM / C29 | DroidSpaces App | Alpine 容器终端 |
+|---|---|---|
+| <img src="verification/android-version-kernel.png" width="220" alt="Android 版本页面：Android 11、LineageOS 18.1、内核 4.19.152-perf+、版本号 PDVM00_11_C.29"> | <img src="verification/droidspaces-app-home.png" width="220" alt="DroidSpaces App 主页：1 个容器运行中"> | <img src="verification/droidspaces-app-container.png" width="220" alt="DroidSpaces 容器终端：root@alpine-test"> |
+
+- 设备信息截图显示 Android 11、LineageOS 18.1-20220715-UNOFFICIAL-arm64_bvS、内核 `4.19.152-perf+ #1 Thu Dec 31 13:49:39 CST 2026`、版本号 `PDVM00_11_C.29`。
+- Wi‑Fi 只保留脱敏的 `ip addr` 日志（[wifi.txt](verification/wifi.txt)），避免截图带出 SSID 等信息。
 
 ## 为什么用 BuildVoid 的完整源码
 
@@ -175,8 +231,6 @@ adb shell su -c '/data/local/Droidspaces/bin/droidspaces --name=alpine-test \
   --rootfs=/data/local/Droidspaces/Containers/alpine-test/rootfs --net=host start'
 ```
 
-App 截图：[主页](verification/droidspaces-app-home.png) · [容器终端](verification/droidspaces-app-container.png)。
-
 `fastboot boot` 不会写 boot 分区；确认 Wi‑Fi、Magisk、DroidSpaces 都正常后，再决定是否永久刷入：
 
 ```bash
@@ -213,11 +267,23 @@ scripts/build-kernel.sh 外部编译（O=build）
 scripts/pack-boot.sh    换内核段打包 boot
 check-vendor-crc.py     对照 30 个 vendor 模块的符号 CRC
 prebuilt/               Image.gz-droidspaces-v5（实测用内核）+ SHA256SUMS
-verification/           实际硬件验证的日志（已脱敏）和 App 截图
+verification/           实际硬件验证的日志（已脱敏）和设备/App 截图
+CONTRIBUTING.md         贡献指南（问题报告、补丁、兼容性测试）
+.github/ISSUE_TEMPLATE/ Issue 表单（问题报告 / 兼容性报告）
 COPYING                 Linux 内核原始 SPDX 许可说明（指向 LICENSES/）
 LICENSE                 GPL-2.0 全文
 LICENSES/               GPL-2.0 与 Linux-syscall-note
 ```
+
+## 路线图
+
+- **阶段 1 · 当前（v1.0.0）**：DroidSpaces 内核方案 + 原厂 vendor 兼容 + 验证记录；
+- **阶段 2 · 扩展研究**：在不破坏 vendor kABI 的前提下探索更多内核能力（namespace/OverlayFS 已具备；KVM 需先确认 SM4250 硬件虚拟化与 4.19 的支持条件；网络虚拟化）。每一项都要先过 CRC 校验，不盲目开配置；
+- **阶段 3 · 长期**：设备检测 → 备份检查 → CRC 检查 → 构建 → 生成 `fastboot boot` 测试镜像与校验报告的构建工具。目前**只是计划，未实现**；即使实现也不会自动刷机，刷入仍需用户确认与回滚保障。
+
+## 参与
+
+欢迎兼容性测试（尤其是其他 ROM/vendor）、补丁和文档修正。先读 [CONTRIBUTING.md](CONTRIBUTING.md)；问题用 [Issues](https://github.com/pingkernel/oppo-a32-droidspaces-kernel/issues/new/choose) 模板提交。**不要上传 IMEI/序列号/MAC/SSID 截图，也不要上传自己的 boot.img。**
 
 ## 致谢与许可
 
@@ -229,4 +295,4 @@ LICENSES/               GPL-2.0 与 Linux-syscall-note
 
 ## English summary
 
-Patches, config and build scripts for a Linux 4.19.152-perf+ kernel for the OPPO A32 (PDVM00, SM4250/bengal) running LineageOS 18.1 with ColorOS 11.1 C.29 vendor. The kernel keeps Magisk root and the 30 OPPO vendor modules (CRC-verified), and adds DroidSpaces kernel features. It was verified on hardware first via `fastboot boot` and then permanently flashed and re-verified on the test device: DroidSpaces v7.6.0 reports all required features, and an Alpine 3.25 container runs. Base: BuildVoid/oppo_a32_kernel at commit `4752865bccf185974d6d5132a7caf9d37e2fcb66`. Build out-of-tree with `O=`; patch 0005 is essential because C29 vendor modules expect `4.19.152-perf+` (BuildVoid's tree pins `4.19.152-perf`). No boot image is shipped; pack the prebuilt `Image.gz` with your own Magisk boot image using `scripts/pack-boot.sh`. GPL-2.0.
+Patches, config and build scripts for a Linux 4.19.152-perf+ kernel for the OPPO A32 (PDVM00, SM4250/bengal) running LineageOS 18.1 with ColorOS 11.1 C.29 vendor. The kernel keeps Magisk root and the 30 OPPO vendor modules (CRC-verified), and adds DroidSpaces kernel features. Compatibility is only verified for PDVM00 + LineageOS 18.1 (Android 11) + C29 vendor + Magisk 30.6; other ROMs/vendors/devices are untested (see the compatibility table). It was verified on hardware first via `fastboot boot` and then permanently flashed and re-verified on the test device: DroidSpaces v7.6.0 reports all required features, and an Alpine 3.25 container runs. Release v1.0.0 is the first verified release. Base: BuildVoid/oppo_a32_kernel at commit `4752865bccf185974d6d5132a7caf9d37e2fcb66`. Build out-of-tree with `O=`; patch 0005 is essential because C29 vendor modules expect `4.19.152-perf+` (BuildVoid's tree pins `4.19.152-perf`). No boot image is shipped; pack the prebuilt `Image.gz` with your own Magisk boot image using `scripts/pack-boot.sh`. GPL-2.0.

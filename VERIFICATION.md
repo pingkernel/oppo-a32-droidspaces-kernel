@@ -113,4 +113,6 @@ App 侧：
 - boot 分区 SHA256 = `de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`（等于候选镜像）；原厂备份 `b308cbdf...` 仍保留。
 - Magisk root：`uid=0(root) ... u:r:magisk:s0`；29 个模块加载（含 `wlan`）；`wlan0` UP；SurfaceFlinger running；显示 `720x1600@60`；DroidSpaces `check` 所有必需项 ✓。
 - 重启后重新启动 `alpine-test`（当时 PID 5518），容器内 `uname` 为同一内核，`ping` 网关 0% 丢包。
+- 设备信息截图 `verification/android-version-kernel.png`：Android 11、LineageOS `18.1-20220715-UNOFFICIAL-arm64_bvS`、内核 `4.19.152-perf+ #1 Thu Dec 31 13:49:39 CST 2026`、版本号 `PDVM00_11_C.29`。
+- 触摸驱动在 dmesg 中完成固件更新（`touchpanel: fw update finished`），节选见 `verification/permanent-flash.txt` 的 touch 段。
 - 原始输出见 `verification/permanent-flash.txt`。

@@ -74,3 +74,10 @@ Linux alpine-test 4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026 aar
 
 == boot partition after flash ==
 de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b  /dev/block/bootdevice/by-name/boot
+
+== touch (dmesg excerpt after reboot) ==
+[   35.921176] (4)[563:kworker/4:3][TP]touchpanel: tp_fw_update_work: fw_name = tp/20221/FW_NF_ILI9882N_90HZ_INX.bin
+[   35.921193] (4)[563:kworker/4:3][TP]touchpanel: fw_name_fae is tp/20221/FW_NF_ILI9882N_90HZ_INX_FAE.bin
+[   37.449554] (7)[278:kworker/u24:8][TP]touchpanel: FW is updating, stop esd handle!
+[   76.777603] (7)[644:rw-system.sh][TP]touchpanel: add qos request in touch driver.
+[   76.777607] (7)[644:rw-system.sh][TP]touchpanel: fw update finished

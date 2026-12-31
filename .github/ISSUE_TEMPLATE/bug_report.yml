@@ -1,0 +1,87 @@
+name: 问题报告 / Bug report
+description: 启动失败、Wi-Fi、vendor 模块、DroidSpaces 或容器问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请先读 [README 兼容性表](https://github.com/pingkernel/oppo-a32-droidspaces-kernel#兼容性先看这里) 和 [CONTRIBUTING](https://github.com/pingkernel/oppo-a32-droidspaces-kernel/blob/main/CONTRIBUTING.md)。
+        **不要上传 IMEI、序列号、MAC、IP、SSID 等隐私信息，也不要上传自己的 boot.img。**
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型
+      options:
+        - 启动失败 / 卡开机 / 进不去系统
+        - Wi-Fi 无法连接
+        - vendor 模块加载失败或符号 CRC 不匹配
+        - DroidSpaces check 不通过
+        - 容器无法启动 / 容器网络不通
+        - 构建失败
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 设备与环境
+      description: 机型、ROM、vendor 版本、Magisk 版本、内核版本
+      placeholder: "PDVM00 / LineageOS 18.1 / C29 vendor / Magisk 30.6 / 4.19.152-perf+"
+    validations:
+      required: true
+
+  - type: input
+    id: device-info
+    attributes:
+      label: ro.build.display.id 与内核版本
+      placeholder: "PDVM00_11_C.29 / 4.19.152-perf+"
+
+  - type: dropdown
+    id: flash-method
+    attributes:
+      label: 通过什么方式启动？
+      options:
+        - fastboot boot（临时，未写 boot 分区）
+        - fastboot flash boot（永久）
+        - 其他（请在下方说明）
+        - 还没成功启动
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 现象、复现步骤、已经尝试过什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志
+      description: dmesg / logcat / droidspaces check 输出；可粘贴或给 gist 链接
+      render: text
+
+  - type: input
+    id: module-crc
+    attributes:
+      label: check-vendor-crc.py 的结果
+      placeholder: "mismatches: 0（或：未做）"
+
+  - type: textarea
+    id: checks
+    attributes:
+      label: 已做的检查
+      description: CRC 校验、模块加载、Wi-Fi、显示/触摸、DroidSpaces check、容器测试等
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已阅读 README 兼容性表，且没有上传隐私信息或自己的 boot.img
+          required: true

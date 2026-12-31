@@ -1,0 +1,101 @@
+name: 兼容性测试报告 / Compatibility report
+description: 在其他 ROM、vendor 或设备上测试的结果（成功或失败都欢迎）
+title: "[Compatibility] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢帮忙扩展兼容性边界！请如实填写；**未验证的环境不会被写成兼容**。
+        **不要上传 IMEI、序列号、MAC、IP、SSID 等隐私信息，也不要上传自己的 boot.img。**
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备 / 机型
+      placeholder: "OPPO A32 / PDVM00 或其他机型"
+    validations:
+      required: true
+
+  - type: input
+    id: rom
+    attributes:
+      label: ROM 与版本
+      placeholder: "LineageOS 18.1-20220715-UNOFFICIAL-arm64_bvS 等"
+    validations:
+      required: true
+
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor 版本 / 版本号
+      placeholder: "C29 / PDVM00_11_C.29 等"
+    validations:
+      required: true
+
+  - type: input
+    id: magisk
+    attributes:
+      label: Magisk 版本
+      placeholder: "30.6"
+
+  - type: input
+    id: kernel
+    attributes:
+      label: 内核版本（uname -a）
+      placeholder: "4.19.152-perf+ ..."
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: 启动结果
+      options:
+        - 启动成功
+        - 启动失败（卡开机 / panic / 黑屏）
+        - 尚未测试
+        - 其他（请在下方说明）
+    validations:
+      required: true
+
+  - type: dropdown
+    id: method
+    attributes:
+      label: 测试方式
+      options:
+        - fastboot boot（临时）
+        - fastboot flash boot（永久）
+        - 未测试
+        - 其他（请在下方说明）
+    validations:
+      required: true
+
+  - type: textarea
+    id: works
+    attributes:
+      label: 已验证可用的功能
+      description: Magisk root、Wi-Fi、显示/触摸、模块加载、DroidSpaces、容器等
+
+  - type: textarea
+    id: broken
+    attributes:
+      label: 不可用或异常的功能
+      description: 现象、dmesg/logcat 关键行（脱敏后）
+
+  - type: input
+    id: crc
+    attributes:
+      label: check-vendor-crc.py 结果
+      placeholder: "mismatches: 0（或：未做）"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志
+      render: text
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已阅读 README 兼容性表，且没有上传隐私信息或自己的 boot.img
+          required: true

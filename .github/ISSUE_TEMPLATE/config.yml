@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 验证记录（VERIFICATION.md）
+    url: https://github.com/pingkernel/oppo-a32-droidspaces-kernel/blob/main/VERIFICATION.md
+    about: 硬件验证环境、证据和已知限制
+  - name: 参与指南（CONTRIBUTING.md）
+    url: https://github.com/pingkernel/oppo-a32-droidspaces-kernel/blob/main/CONTRIBUTING.md
+    about: 如何报告问题、提交补丁和兼容性测试
