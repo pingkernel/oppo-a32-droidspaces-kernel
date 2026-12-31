@@ -65,9 +65,9 @@ adb shell uname -r                          # 期望 4.19.152-perf+
 
 ### 截图
 
-| 设备信息：内核 / ROM / C29 | DroidSpaces App | Alpine 容器终端 |
-|---|---|---|
-| <img src="verification/android-version-kernel.png" width="220" alt="Android 版本页面：Android 11、LineageOS 18.1、内核 4.19.152-perf+、版本号 PDVM00_11_C.29"> | <img src="verification/droidspaces-app-home.png" width="220" alt="DroidSpaces App 主页：1 个容器运行中"> | <img src="verification/droidspaces-app-container.png" width="220" alt="DroidSpaces 容器终端：root@alpine-test"> |
+| 设备信息：内核 / ROM / C29 | DroidSpaces App |
+|---|---|
+| <img src="verification/android-version-kernel.png" width="220" alt="Android 版本页面：Android 11、LineageOS 18.1、内核 4.19.152-perf+、版本号 PDVM00_11_C.29"> | <img src="verification/droidspaces-app-home.png" width="220" alt="DroidSpaces App 主页：1 个容器运行中"> |
 
 - 设备信息截图显示 Android 11、LineageOS 18.1-20220715-UNOFFICIAL-arm64_bvS、内核 `4.19.152-perf+ #1 Thu Dec 31 13:49:39 CST 2026`、版本号 `PDVM00_11_C.29`。
 - Wi‑Fi 只保留脱敏的 `ip addr` 日志（[wifi.txt](verification/wifi.txt)），避免截图带出 SSID 等信息。

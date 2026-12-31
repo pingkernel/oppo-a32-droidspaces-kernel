@@ -88,7 +88,7 @@ su -c '/data/local/Droidspaces/bin/droidspaces \
 App 侧：
 
 - DroidSpaces App v7.6.0（`com.droidspaces.app`）主页显示 **1 个容器 / 1 个运行中**、内核 `4.19.152-perf+`、SELinux `Enforcing`、Android 11 (30)，并提示“Droidspaces 已被授予超级用户权限”；截图见 `verification/droidspaces-app-home.png`；
-- App 当时也打开着 `alpine-test` 的容器终端（`root@alpine-test:~#`），截图见 `verification/droidspaces-app-container.png`；
+- App 当时也打开着 `alpine-test` 的容器终端（`root@alpine-test:~#`）；
 - 内核支持项的 `check` 是用同一版本的 `droidspaces` 运行时 CLI 跑的（App 与 CLI 共用运行时/daemon），没有逐页检查 App 的设置界面。
 
 ## 4. 部署与安全
