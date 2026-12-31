@@ -15,6 +15,8 @@
 - **问题报告**：启动失败、Wi‑Fi、vendor 模块、DroidSpaces 或容器问题；
 - **兼容性测试报告**：在其他 ROM/vendor/设备上测试的结果（成功或失败都欢迎）。
 
+另外，仓库正在征集其他 PDVM00 用户的测试结果：[置顶 issue #1](https://github.com/pingkernel/oppo-a32-droidspaces-kernel/issues/1)。
+
 空白 Issue 已关闭。安全敏感的问题（例如可能被利用的内核漏洞）请不要公开细节，改用仓库 Security 页的 GitHub Security Advisory 私下报告。
 
 ## 报告问题需要的信息

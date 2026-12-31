@@ -46,7 +46,7 @@ Linux version 4.19.152-perf+ (ping@archlinux) (clang version 10.0.7 for Android 
 
 - `sys.boot_completed=1`；
 - `su -c id` → `uid=0(root) ... context=u:r:magisk:s0`（Magisk 正常）；
-- `/proc/modules`：29 个模块，含 `wlan`、`machine_dlkm`、`rouleur_dlkm`、`wcd937x_dlkm`、`aw87xxx_dlkm`、`sia81xx_dlkm` 等；清单见 `verification/modules-loaded.txt`；
+- `/proc/modules`：29 个模块，含 `wlan`、`machine_dlkm`、`rouleur_dlkm`、`wcd937x_dlkm`、`aw87xxx_dlkm`、`sia81xx_dlkm` 等；清单见 `verification/modules-loaded.txt`。30 个原厂 `.ko` 中唯一未加载的是 `wsa881x_analog`：本机 vendor init 生效的 modprobe 列表里没有它——`/vendor/etc/init/hw/init.target.rc` 第 33 行包含它的旧命令被注释，第 35 行生效命令使用 `audio_aw87xxx` + `audio_sia81xx`（28 个音频模块 + `wlan` = 29）；证据见 `verification/modules-load-config.txt`。这是 vendor 配置决定的，不是本内核的兼容性问题，Wi‑Fi/音频实测正常；
 - `wlan0` 为 `UP` 并分配了 IPv4；见 `verification/wifi.txt`（MAC/IP 已脱敏）；
 - SurfaceFlinger 为 `running`；dmesg 中 `dsi_display_set_mode ... hactive= 720,vactive= 1600,fps=60`；触摸日志有 `Touchpanel id 0` 事件；
 - `dmesg` 中 Oops / Kernel panic / Internal error 计数均为 0。

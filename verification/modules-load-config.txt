@@ -1,0 +1,49 @@
+Vendor module load configuration on the test device
+(captured 2026-12-31 from /vendor/etc/init/hw/init.target.rc; this file is part of the vendor image and is not modified by this kernel)
+
+== audio module loading ==
+Line 33 (commented out; includes audio_wsa881x_analog):
+    #exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules audio_q6_pdr audio_q6_notifier audio_snd_event audio_apr audio_adsp_loader audio_q6 audio_native audio_usf audio_pinctrl_lpi audio_swr audio_swr_ctrl audio_platform audio_stub audio_wcd_core audio_wcd9xxx audio_wsa881x_analog audio_bolero_cdc audio_va_macro audio_rx_macro audio_tx_macro audio_mbhc audio_wcd937x audio_wcd937x_slave audio_pm2250_spmi audio_rouleur audio_rouleur_slave audio_machine_bengal
+
+Line 35 (active; does NOT include audio_wsa881x_analog; includes audio_aw87xxx + audio_sia81xx):
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules audio_q6_pdr audio_q6_notifier audio_snd_event audio_apr audio_adsp_loader audio_q6 audio_native audio_usf audio_pinctrl_lpi audio_swr audio_swr_ctrl audio_platform audio_stub audio_wcd_core audio_wcd9xxx audio_aw87xxx audio_sia81xx audio_bolero_cdc audio_va_macro audio_rx_macro audio_tx_macro audio_mbhc audio_wcd937x audio_wcd937x_slave audio_pm2250_spmi audio_rouleur audio_rouleur_slave audio_machine_bengal
+
+Active audio modules (28):
+     1	audio_adsp_loader
+     2	audio_apr
+     3	audio_aw87xxx
+     4	audio_bolero_cdc
+     5	audio_machine_bengal
+     6	audio_mbhc
+     7	audio_native
+     8	audio_pinctrl_lpi
+     9	audio_platform
+    10	audio_pm2250_spmi
+    11	audio_q6
+    12	audio_q6_notifier
+    13	audio_q6_pdr
+    14	audio_rouleur
+    15	audio_rouleur_slave
+    16	audio_rx_macro
+    17	audio_sia81xx
+    18	audio_snd_event
+    19	audio_stub
+    20	audio_swr
+    21	audio_swr_ctrl
+    22	audio_tx_macro
+    23	audio_usf
+    24	audio_va_macro
+    25	audio_wcd937x
+    26	audio_wcd937x_slave
+    27	audio_wcd9xxx
+    28	audio_wcd_core
+
+WLAN (line 101): insmod /vendor/lib/modules/qca_cld3_wlan.ko
+=> 28 audio modules + 1 wlan = 29
+
+== /vendor/lib/modules/modules.load ==
+11:audio_wsa881x_analog.ko
+(the generic modules.load lists audio_wsa881x_analog.ko, but the active modprobe command on this device does not include it)
+
+== /proc/modules ==
+29 modules
