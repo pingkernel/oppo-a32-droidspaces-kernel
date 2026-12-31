@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢帮忙扩展兼容性边界！请如实填写；**未验证的环境不会被写成兼容**。
+        感谢帮忙扩展兼容性边界！请只报告你实际测试过的环境；**未验证的环境不会被写成兼容**。
         **不要上传 IMEI、序列号、MAC、IP、SSID 等隐私信息，也不要上传自己的 boot.img。**
 
   - type: input

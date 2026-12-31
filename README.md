@@ -6,6 +6,10 @@
 
 给 OPPO A32 / PDVM00 做一个能跑 **DroidSpaces** 的 Linux 4.19 内核，同时保持原厂 vendor 模块（Wi‑Fi、音频等）继续通过 kABI/CRC/vermagic 校验。这里既有可以用的产物，也记录“改内核但不弄坏 vendor 模块”的方法和失败教训。
 
+> **版本与文档：** 文档以本页（`main` 分支）为准；[v1.0.0 Release](https://github.com/pingkernel/oppo-a32-droidspaces-kernel/releases/tag/v1.0.0) 的 ZIP 是发布时快照（45 个文件），此后 `main` 上只有文档与验证记录更新，内核、补丁、配置、脚本和 `Image.gz` 未变。下一次实质性发布时会统一源码、文档、ZIP 和校验和。
+>
+> **项目原则：** 不保证所有 OPPO A32 都能使用；只声称已验证的环境，并为每一个声称支持的环境附上证据。
+
 ## 30 秒看懂
 
 - **DroidSpaces 是什么？** 一个在已 root 的 Android 手机上运行 Linux 容器（Alpine、Debian 等）的运行环境，项目在 <https://github.com/ravindu644/Droidspaces-OSS>。它需要内核支持 PID/IPC/user namespace 等能力。
