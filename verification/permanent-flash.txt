@@ -1,0 +1,76 @@
+Permanent flash verification (2026-12-31 17:54 CST)
+
+- Method: fastboot flash boot <candidate boot image> (after explicit user request).
+- Candidate boot image SHA256: de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b
+- Boot partition SHA256 after flash: de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b
+- Original stock boot backup SHA256: b308cbdf7e655d1977f1221b1057523bb0eece9d5fd0117539546aed937c3e72
+
+== adb after reboot ==
+1
+Linux localhost 4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026 aarch64
+
+== /proc/version ==
+Linux version 4.19.152-perf+ (ping@archlinux) (clang version 10.0.7 for Android NDK, GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315) #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026
+
+== Magisk root ==
+uid=0(root) gid=0(root) groups=0(root) context=u:r:magisk:s0
+
+== cmdline check ==
+no oops=panic in cmdline (stock cmdline restored)
+
+== modules (names) ==
+adsp_loader_dlkm
+apr_dlkm
+aw87xxx_dlkm
+bolero_cdc_dlkm
+machine_dlkm
+mbhc_dlkm
+native_dlkm
+pinctrl_lpi_dlkm
+platform_dlkm
+pm2250_spmi_dlkm
+q6_dlkm
+q6_notifier_dlkm
+q6_pdr_dlkm
+rouleur_dlkm
+rouleur_slave_dlkm
+rx_macro_dlkm
+sia81xx_dlkm
+snd_event_dlkm
+stub_dlkm
+swr_ctrl_dlkm
+swr_dlkm
+tx_macro_dlkm
+usf_dlkm
+va_macro_dlkm
+wcd937x_dlkm
+wcd937x_slave_dlkm
+wcd9xxx_dlkm
+wcd_core_dlkm
+wlan
+
+== wlan0 ==
+33: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 3000
+    link/ether <redacted> brd ff:ff:ff:ff:ff:ff
+  [IPv4 address assigned; redacted]
+
+== SurfaceFlinger ==
+running
+
+== display ==
+[   87.821931] (5)[367:crtc_commit:74][drm:dsi_display_set_mode] [msm-dsi-info]: hactive= 720,vactive= 1600,fps=60
+
+== DroidSpaces check summary ==
+  [✗] New mount API
+  [✗] Owner-mapped bind mounts
+  [✗] CPU limit support
+  [✗] Process limit support
+  [✓] All required features found!
+
+== container ==
+│ alpine-test │ 5518     │
+Linux alpine-test 4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026 aarch64 Linux
+1 packets transmitted, 1 packets received, 0% packet loss
+
+== boot partition after flash ==
+de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b  /dev/block/bootdevice/by-name/boot

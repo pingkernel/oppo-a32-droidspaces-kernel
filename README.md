@@ -8,7 +8,7 @@
 
 ## 实测状态
 
-已在一台 PDVM00（LineageOS 18.1，C29 vendor，Magisk 30.6）上用 `fastboot boot` **临时启动**验证，**没有写 boot 分区**：
+先在一台 PDVM00（LineageOS 18.1，C29 vendor，Magisk 30.6）上用 `fastboot boot` 临时验证；随后已按使用者要求用候选 boot 镜像**永久刷入**，重启后再次验证通过（boot 分区哈希 = 候选镜像 `de3c1d…`，原厂备份 `b308…` 保留）：
 
 - 内核：`4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026`；
 - 30 个 C29 原厂 vendor 模块、1865 个导入符号，CRC **0 不匹配**；29 个模块全部加载（含 `wlan`、全部音频模块）；
@@ -17,6 +17,7 @@
 - Alpine Linux 3.25.1 容器（`alpine-test`）启动成功，PID/IPC 等 namespace 独立，容器内 `ping` 通网关；
 - DroidSpaces App v7.6.0 主页显示 1 个容器 / 1 个运行中、内核 `4.19.152-perf+`、SELinux Enforcing，并可进入 `alpine-test` 容器终端（截图见 `verification/`）；
 - 启动中 0 个 Oops / panic / Internal error。
+- 2026-12-31 17:54 用候选 boot 镜像执行 `fastboot flash boot`；17:56 重启后 `sys.boot_completed=1`，内核、Magisk、29 个模块、Wi‑Fi、显示/触摸、DroidSpaces 和容器再次验证通过；boot 分区 SHA256 = 候选镜像 `de3c1d…`。
 
 完整记录见 [VERIFICATION.md](VERIFICATION.md) 和 `verification/`。
 
@@ -190,7 +191,7 @@ fastboot flash boot boot-backup.img
 
 刷入前务必确认 boot 备份存在且可读；数据分区不会动。如 boot 起不来但还能进 fastboot，刷回备份即可；如果连 fastboot 都进不去，需要 TWRP/EDL 或物理按键组合。
 
-> **本仓库的硬件验证只做到 `fastboot boot` 临时启动**。测试期间 boot 分区始终是原厂备份（SHA256 `b308cbdf7e655d1977f1221b1057523bb0eece9d5fd0117539546aed937c3e72`）；永久刷入由使用者自己决定并承担风险。
+> **硬件验证流程**：先通过 `fastboot boot` 临时启动，确认 Wi‑Fi、Magisk、DroidSpaces 正常后，测试设备上又用候选 boot 镜像永久刷入并重启再次验证。fastboot 测试期间 boot 分区保持原厂备份（SHA256 `b308cbdf7e655d1977f1221b1057523bb0eece9d5fd0117539546aed937c3e72`）；永久刷入后 boot 分区哈希等于候选镜像（`de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`），原厂备份保留。本仓库不分发 boot 镜像。
 
 ## 已知限制与非致命 warning
 
@@ -228,4 +229,4 @@ LICENSES/               GPL-2.0 与 Linux-syscall-note
 
 ## English summary
 
-Patches, config and build scripts for a Linux 4.19.152-perf+ kernel for the OPPO A32 (PDVM00, SM4250/bengal) running LineageOS 18.1 with ColorOS 11.1 C.29 vendor. The kernel keeps Magisk root and the 30 OPPO vendor modules (CRC-verified), and adds DroidSpaces kernel features. It was tested on hardware via `fastboot boot` (boot partition untouched): DroidSpaces v7.6.0 reports all required features, and an Alpine 3.25 container runs. Base: BuildVoid/oppo_a32_kernel at commit `4752865bccf185974d6d5132a7caf9d37e2fcb66`. Build out-of-tree with `O=`; patch 0005 is essential because C29 vendor modules expect `4.19.152-perf+` (BuildVoid's tree pins `4.19.152-perf`). No boot image is shipped; pack the prebuilt `Image.gz` with your own Magisk boot image using `scripts/pack-boot.sh`. GPL-2.0.
+Patches, config and build scripts for a Linux 4.19.152-perf+ kernel for the OPPO A32 (PDVM00, SM4250/bengal) running LineageOS 18.1 with ColorOS 11.1 C.29 vendor. The kernel keeps Magisk root and the 30 OPPO vendor modules (CRC-verified), and adds DroidSpaces kernel features. It was verified on hardware first via `fastboot boot` and then permanently flashed and re-verified on the test device: DroidSpaces v7.6.0 reports all required features, and an Alpine 3.25 container runs. Base: BuildVoid/oppo_a32_kernel at commit `4752865bccf185974d6d5132a7caf9d37e2fcb66`. Build out-of-tree with `O=`; patch 0005 is essential because C29 vendor modules expect `4.19.152-perf+` (BuildVoid's tree pins `4.19.152-perf`). No boot image is shipped; pack the prebuilt `Image.gz` with your own Magisk boot image using `scripts/pack-boot.sh`. GPL-2.0.

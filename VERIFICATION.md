@@ -8,9 +8,9 @@
 - 编译器：`clang version 10.0.7 for Android NDK` + `GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315`
 - `Image.gz` SHA256：`a27065b26793a8f0ec94dca65f9da895ccbf056a248b400d16ef32c73dc39a14`
 - 测试镜像：`backup-.../boot.img`（原厂 Magisk boot）只替换内核段，cmdline 追加 `oops=panic`；SHA256 `e3e4cc17a63cefadf092aff991e6de0e06550aeff4deb56acc31c15bd701cdce`
-- 候选永久镜像：同样的 `Image.gz` + 原厂 Magisk ramdisk/dtb，cmdline 不改；SHA256 `de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`（> 测试镜像唯一区别是 cmdline；未单独做第二次启动测试）
-- 测试方式：`adb reboot bootloader` + `fastboot boot boot-ds-test.img`，**未写 boot 分区**。
-- 测试前后 boot 分区 SHA256 都是 `b308cbdf7e655d1977f1221b1057523bb0eece9d5fd0117539546aed937c3e72`（即 `backup-20261230/boot.img` 的哈希）。
+- 候选永久镜像：同样的 `Image.gz` + 原厂 Magisk ramdisk/dtb，cmdline 不改；SHA256 `de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`（与测试镜像唯一区别是 cmdline；2026-12-31 17:54 已永久刷入并重启验证）。
+- 测试方式：先用 `adb reboot bootloader` + `fastboot boot boot-ds-test.img` 临时验证；2026-12-31 17:54 按使用者明确要求执行 `fastboot flash boot <candidate>` 永久刷入，并重启再次验证（见第 6 节）。
+- fastboot 测试阶段 boot 分区 SHA256 保持 `b308cbdf7e655d1977f1221b1057523bb0eece9d5fd0117539546aed937c3e72`（即 `backup-20261230/boot.img` 的哈希）；永久刷入后 boot 分区 SHA256 = `de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`（等于候选镜像），原厂备份仍保留。
 
 测试镜像的 ramdisk 与原 boot 的 ramdisk 相同，dtb 与原 boot 相同；`pack-boot.sh` 在每次打包后重新解包并 cmp 校验。`oops=panic` 只用于让首次测试更安全：配置中 `CONFIG_PANIC_TIMEOUT=5`，oops 变 panic 后 5 秒自动重启；用 `fastboot boot` 时重启会回到原厂 boot 分区。
 
@@ -93,10 +93,10 @@ App 侧：
 
 ## 4. 部署与安全
 
-- `fastboot boot` 只临时启动，重启即回原厂 boot；测试后 boot 分区仍为原备份哈希；
+- 先用 `fastboot boot` 临时启动验证；随后按使用者明确要求执行 `fastboot flash boot <candidate>` 永久刷入，重启后再次验证；
+- fastboot 测试阶段 boot 分区保持原厂备份 `b308...`；永久刷入后为候选镜像 `de3c1d...`；原厂备份保留，回滚步骤见 [README.md](README.md#测试与永久刷入)；
 - 本仓库不包含 boot.img；`prebuilt/Image.gz-droidspaces-v5` 是实测内核本体；
-- 永久刷入步骤和回滚步骤见 [README.md](README.md#测试与永久刷入)；
-- 没有在未获确认的情况下写 boot 分区。
+- 永久刷入是在用户明确要求后执行的。
 
 ## 5. 构建/历史说明
 
@@ -105,3 +105,12 @@ App 侧：
 - QEMU 对照：同一配置 + kABI 补丁的内核，在绕过 QCOM SCM 后可以走到用户态 init，说明配置/kABI 在通用 ARM64 启动路径上没有挂掉；最终问题通过换用完整官方源码树解决。
 - `scripts/build-kernel.sh` 已在官方布局上做过一次增量验证（输出 `Image.gz` 的 SHA256 保持 `a27065...`）。完全重新构建时，内核 banner 的构建时间会变，因此 gzip 文件哈希可能不同；版本串、vermagic、符号集合和模块 CRC 应保持一致。
 - 测试只覆盖了 C29 vendor + LineageOS 18.1 + Magisk 30.6；其他 vendor/ROM 需要重新校验 `vermagic` 和 CRC。
+
+## 6. 永久刷入验证（2026-12-31 17:54）
+
+- 执行 `fastboot flash boot <candidate>`：`Sending 'boot' (98304 KB) OKAY`、`Writing 'boot' OKAY`，随后重启。
+- 重启后 17:56:38 adb 上线，`sys.boot_completed=1`；`/proc/version` 仍是同一次 `13:49:39` 构建；`/proc/cmdline` 已恢复原厂参数，不含 `oops=panic`。
+- boot 分区 SHA256 = `de3c1d1485149eb4576ebbe39d1f9d4ab1904196d61f3084affddf6b1c78660b`（等于候选镜像）；原厂备份 `b308cbdf...` 仍保留。
+- Magisk root：`uid=0(root) ... u:r:magisk:s0`；29 个模块加载（含 `wlan`）；`wlan0` UP；SurfaceFlinger running；显示 `720x1600@60`；DroidSpaces `check` 所有必需项 ✓。
+- 重启后重新启动 `alpine-test`（当时 PID 5518），容器内 `uname` 为同一内核，`ping` 网关 0% 丢包。
+- 原始输出见 `verification/permanent-flash.txt`。
