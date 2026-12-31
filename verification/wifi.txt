@@ -1,0 +1,6 @@
+33: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 3000
+    link/ether <redacted> brd ff:ff:ff:ff:ff:ff
+    inet <redacted>/24 brd <redacted> scope global wlan0
+       valid_lft forever preferred_lft forever
+    inet6 <redacted> scope link stable-privacy 
+       valid_lft forever preferred_lft forever

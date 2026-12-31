@@ -1,0 +1,6 @@
+build/
+build-*/
+.pack-work-*/
+vendor-modules-orig/
+*.img
+*.zip

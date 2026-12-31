@@ -1,0 +1,41 @@
+# KABI: hide SYSVIPC fields from genksyms, append after thread_struct
+
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -1133,10 +1133,12 @@
+ 
+ 	struct nameidata		*nameidata;
+ 
+-#ifdef CONFIG_SYSVIPC
+-	struct sysv_sem			sysvsem;
+-	struct sysv_shm			sysvshm;
+-#endif
++	/*
++	 * KABI: the CONFIG_SYSVIPC fields are moved to the end of task_struct
++	 * (hidden from genksyms) so the stock SYSVIPC=n field offsets and the
++	 * exported symbol CRCs expected by the vendor modules stay unchanged.
++	 * See the end of this structure.
++	 */
+ #ifdef CONFIG_DETECT_HUNG_TASK
+ 	/* hung task detection */
+ 	unsigned long			last_switch_count;
+@@ -1557,6 +1559,19 @@
+ 	 *
+ 	 * Do not put anything below here!
+ 	 */
++
++	/*
++	 * KABI: appended after thread_struct so every stock field keeps its
++	 * offset.  arm64's thread_struct is fixed-size.  Hidden from genksyms
++	 * so exported CRCs match the stock kernel the vendor modules were
++	 * built against; normal compilation still sees the fields.
++	 */
++#ifndef __GENKSYMS__
++#ifdef CONFIG_SYSVIPC
++	struct sysv_sem			sysvsem;
++	struct sysv_shm			sysvshm;
++#endif
++#endif
+ };
+ 
+ #ifdef CONFIG_OPLUS_FEATURE_FUSE_FS_SHORTCIRCUIT

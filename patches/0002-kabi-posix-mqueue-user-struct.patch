@@ -1,0 +1,39 @@
+# KABI: hide POSIX_MQUEUE mq_bytes from genksyms, append at end
+
+--- a/include/linux/sched/user.h
++++ b/include/linux/sched/user.h
+@@ -22,10 +22,11 @@
+ #ifdef CONFIG_EPOLL
+ 	atomic_long_t epoll_watches; /* The number of file descriptors currently watched */
+ #endif
+-#ifdef CONFIG_POSIX_MQUEUE
+-	/* protected by mq_lock	*/
+-	unsigned long mq_bytes;	/* How many bytes can be allocated to mqueue? */
+-#endif
++	/*
++	 * KABI: CONFIG_POSIX_MQUEUE's mq_bytes is moved to the end of
++	 * user_struct (hidden from genksyms) so the stock layout and CRCs stay
++	 * unchanged.  See the end of this structure.
++	 */
+ 	unsigned long locked_shm; /* How many pages of mlocked shm ? */
+ 	unsigned long unix_inflight;	/* How many files in flight in unix sockets */
+ 	atomic_long_t pipe_bufs;  /* how many pages are allocated in pipe buffers */
+@@ -46,6 +47,18 @@
+ 
+ 	/* Miscellaneous per-user rate limit */
+ 	struct ratelimit_state ratelimit;
++
++	/*
++	 * KABI: appended so all stock fields keep their offsets.  Hidden from
++	 * genksyms so the exported symbol CRCs expected by the vendor modules
++	 * stay identical to the stock kernel.
++	 */
++#ifndef __GENKSYMS__
++#ifdef CONFIG_POSIX_MQUEUE
++	/* protected by mq_lock	*/
++	unsigned long mq_bytes;	/* How many bytes can be allocated to mqueue? */
++#endif
++#endif
+ };
+ 
+ extern int uids_sysfs_init(void);

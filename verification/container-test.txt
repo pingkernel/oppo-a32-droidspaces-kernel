@@ -1,0 +1,46 @@
+$ droidspaces show
+
+┌─────────────┬──────────┐
+│ NAME        │ PID      │
+├─────────────┼──────────┤
+│ alpine-test │ 5343     │
+└─────────────┴──────────┘
+
+
+$ droidspaces run -- uname -a
+Linux alpine-test 4.19.152-perf+ #1 SMP PREEMPT Thu Dec 31 13:49:39 CST 2026 aarch64 Linux
+
+$ droidspaces run -- cat /etc/os-release
+NAME="Alpine Linux"
+ID=alpine
+VERSION_ID=3.25.1
+PRETTY_NAME="Alpine Linux v3.25"
+HOME_URL="https://alpinelinux.org/"
+BUG_REPORT_URL="https://gitlab.alpinelinux.org/alpine/aports/-/issues"
+
+$ droidspaces run -- id
+uid=0(root) gid=0(root)
+
+$ droidspaces run -- hostname
+alpine-test
+
+$ droidspaces run -- cat /proc/1/comm
+init
+
+$ droidspaces run -- ls /proc/self/ns
+cgroup
+ipc
+mnt
+net
+pid
+pid_for_children
+user
+uts
+
+$ droidspaces run -- ping -c 1 -W 3 <LAN-gateway>
+PING <LAN-gateway> (<LAN-gateway>): 56 data bytes
+64 bytes from <LAN-gateway>: seq=0 ttl=64 time=18.854 ms
+
+--- <LAN-gateway> ping statistics ---
+1 packets transmitted, 1 packets received, 0% packet loss
+round-trip min/avg/max = 18.854/18.854/18.854 ms

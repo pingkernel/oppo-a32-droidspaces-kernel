@@ -1,0 +1,19 @@
+# Use UTS_RELEASE for module vermagic (C29 vendor modules expect 4.19.152-perf+)
+
+--- a/include/linux/vermagic.h
++++ b/include/linux/vermagic.h
+@@ -32,13 +32,8 @@
+ #define MODULE_RANDSTRUCT_PLUGIN
+ #endif
+ 
+-/* Patched for branded kernel: VERMAGIC_STRING keeps the stock release
+- * "4.19.152-perf" so OPPO /vendor modules (built against the stock kernel)
+- * still pass the vermagic check even though UTS_RELEASE / uname now shows
+- * "-perf-Build-@Enjoy". Revert: replace "4.19.152-perf" with UTS_RELEASE.
+- */
+ #define VERMAGIC_STRING 						\
+-	"4.19.152-perf" " "						\
++	UTS_RELEASE " "							\
+ 	MODULE_VERMAGIC_SMP MODULE_VERMAGIC_PREEMPT 			\
+ 	MODULE_VERMAGIC_MODULE_UNLOAD MODULE_VERMAGIC_MODVERSIONS	\
+ 	MODULE_ARCH_VERMAGIC						\

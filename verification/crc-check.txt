@@ -1,0 +1,6 @@
+kernel exported symbols: 11814
+vendor modules: 30
+checked imports: 1865
+mismatches: 0
+modules affected: 0
+distinct mismatched symbols: 0
